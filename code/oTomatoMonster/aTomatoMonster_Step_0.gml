@@ -6,7 +6,7 @@ if (CurrentPhase == "Reset" && AI > 0)
 {
     if (AI >= 21)
     {
-        SpawnTimer = round((300 / (AI + 10)) * random_range(0.75, 1.25));
+        SpawnTimer = round((200 / (AI + 10)) * random_range(0.75, 1.25));
     }
     else
     {
@@ -42,7 +42,7 @@ if (CurrentPhase == "InOffice")
     
     if (AI >= 21)
     {
-        TargetKillProgress = 350;
+        TargetKillProgress = 13;
     }
     
     if (StringCutLeft && StringCutRight)
@@ -92,10 +92,7 @@ if (CurrentPhase == "Falling")
 if (RagdollCreated)
 {
     simulate_physics();
-}
 
-if (RagdollCreated)
-{
     if (DescendDelay <= 0)
     {
         var SwingOffset = dsin(Frame * 1) * 0.5;
