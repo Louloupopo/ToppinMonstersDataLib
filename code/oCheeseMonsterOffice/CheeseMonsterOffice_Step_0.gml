@@ -69,21 +69,31 @@ if (Mode == "Stretched")
     if (!global.CamUp && mouse_check_button(mb_left))
     {
         var StretchToughness = lerp(1, 3, AI / 20);
-
         MouseYDifference = o3DMouse.y - MouseGrabY;
         TargetPullFactor = clamp(MouseYDifference * 0.005, 0, MaxPullFactor);
-        CurrentPullFactor = lerp(CurrentPullFactor, TargetPullFactor, 0.016666666666666666 * (1 / (StretchToughness * 0.1)));
-
-        image_yscale = (1 + CurrentPullFactor) * ScaleFactor;
-        audio_sound_gain(CheeseStretchSound, lerp(0, 0.75, CurrentPullFactor / MaxPullFactor), 0);
-
+        
         if (CurrentPullFactor >= (MaxPullFactor * 0.9))
         {
+        	TargetPullFactor += 0.1;
+        	StretchToughness = lerp(1, 2, AI / 20);
+        }
+        
+        CurrentPullFactor = lerp(CurrentPullFactor, TargetPullFactor, 0.016666666666666666 * (1 / (StretchToughness * 0.1)));
+        audio_sound_gain(CheeseStretchSound, lerp(0, 0.75, CurrentPullFactor / MaxPullFactor), 0);
+        
+        if (CurrentPullFactor >= (MaxPullFactor * 0.9))
+        {
+        	TargetPullFactor += 1;
+            image_yscale = (1 + (CurrentPullFactor / 0.9)) * ScaleFactor;
+            image_xscale = 1 * ScaleFactor;
             image_index = 1;
-            audio_sound_pitch(CheeseStretchSound, 1.15);
+            audio_sound_pitch(CheeseStretchSound, 1.25);
+            audio_sound_gain(CheeseStretchSound, 2, 0);
         }
         else
         {
+            image_yscale = (1 + CurrentPullFactor) * ScaleFactor;
+            image_xscale = (1 - (CurrentPullFactor * 0.25)) * ScaleFactor;
             image_index = 0;
             audio_sound_pitch(CheeseStretchSound, 1);
         }

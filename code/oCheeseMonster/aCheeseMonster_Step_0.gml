@@ -9,13 +9,13 @@ AI = global.AILevels[ID];
 if (CurrentPhase == "Reset")
 {
 
-    if (AI == 80)
+    if (AI >= 21)
     {
         SpawnTimer = round((500 / (AI + 10)) * random_range(0.75, 1.25));
     }
     else
     {
-        SpawnTimer = round((1000 / (AI + 10)) * random_range(0.75, 1.25));
+        SpawnTimer = round((800 / (AI + 10)) * random_range(0.75, 1.25));
     }
 
     OfficeInstance.PulledCompletely = false;
