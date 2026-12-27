@@ -1,0 +1,62 @@
+{
+    "config_version": "2.0.0",
+    "id": "PizzaTowerMod",
+    "name": "Toppin Monsters Mod",
+    "version": "1.0.0",
+    "authors": [
+        "Louloupopo",
+        "iforgor"
+    ],
+    "game": "frickbears3",
+    "description": "The Toppin Monsters from Pizza Tower as custom animatronics ! (Made for DataLib)",
+    "icon": "${mod_path}/icon.png",
+    "game_version": "2.2.4",
+    "tags": [
+        "gameplay"
+    ],
+    "dependencies": [
+        "local_2b9a06f5:before-step"
+    ],
+    "files": [
+        {
+            "source": "${mod_path}/scripts/ImportGraphicsFB3CMT_G3M.csx",
+            "target": "${game_path}/data.win",
+            "type": "patch"
+        },
+        {
+            "source": "${mod_path}/scripts/ImportAudioFB3CMT_G3M.csx",
+            "target": "${game_path}/audiogroup2.dat",
+            "type": "patch"
+        },
+        {
+            "source": "${mod_path}/scripts/ImportAudioFB3CMT_G3M.csx",
+            "target": "${game_path}/audiogroup3.dat",
+            "type": "patch"
+        },
+        {
+            "source": "${mod_path}/scripts/ImportAudioFB3CMT_G3M.csx",
+            "target": "${game_path}/audiogroup4.dat",
+            "type": "patch"
+        },
+        {
+            "source": "${mod_path}/scripts/ImportAudioFB3CMT_G3M.csx",
+            "target": "${game_path}/audiogroup5.dat",
+            "type": "patch"
+        },
+        {
+            "source": "${mod_path}/scripts/ImportAudioFB3CMT_G3M.csx",
+            "target": "${game_path}/audiogroup6.dat",
+            "type": "patch"
+        },
+        {
+            "source": "${mod_path}/scripts/ImportAudioFB3CMT_G3M.csx",
+            "target": "${game_path}/audiogroup7.dat",
+            "type": "patch"
+        },
+        {
+            "source": "${mod_path}/apply_mod.csx",
+            "target": "${game_path}/data.win",
+            "type": "patch"
+        }
+    ]
+}
