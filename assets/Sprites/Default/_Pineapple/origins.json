@@ -3,5 +3,5 @@
 	"PineappleCamFlashed_body": "topleft",
 	"PineappleCamFlashed_hand": "topleft",
 	"PineappleCamFlashed_head": "topleft",
-	"PineappleChomper": "center"
+	"PineappleChomper": [55, 24],
 }

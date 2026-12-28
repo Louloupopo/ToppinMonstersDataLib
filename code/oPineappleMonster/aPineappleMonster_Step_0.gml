@@ -12,6 +12,9 @@ if (CurrentPhase == "Reset")
     CurrentPhase = "NotSpawned";
     SpawnDelay = BaseSpawnDelay;
     Cam = -1;
+    WaveNum = 0;
+    ChompersSpawnedInWave = 0;
+    WaveSpawnTimer = 0;
 }
 
 if (CurrentPhase == "NotSpawned")
@@ -22,7 +25,8 @@ if (CurrentPhase == "NotSpawned")
         CamNum = (CamNum + 1) % array_length(CamOrder);
         Cam = CamOrder[CamNum];
         fuzz_up(Cam);
-        global.output("Entered Cam " + string(Cam));
+        set_wave_quota();
+        set_wave_spawn_timer();
     }
     else
     {
@@ -38,10 +42,43 @@ if (CurrentPhase == "InCams")
     {
         CurrentPhase = "Flashed";
         FlashedTime = global.RunTime;
-        global.output("Flashed");
         FlashedFrames = 0;
         ShakeValue = 70;
+        kill_all_chompers();
         audio_play_sound(SOUND_Flashed, 20, false);
+    }
+    
+    if (MinionSpawnPhase == "SpawningWave")
+    {
+        if (WaveSpawnDelay <= 0)
+        {
+            spawn_chomper();
+            ChompersSpawnedInWave++;
+            WaveSpawnDelay = BaseWaveSpawnDelay;
+            
+            if (ChompersSpawnedInWave >= ChomperWaveQuota)
+            {
+                set_wave_spawn_timer();
+                MinionSpawnPhase = "NotSpawning";
+                ChompersSpawnedInWave = 0;
+                WaveNum++;
+            }
+        }
+        else
+        {
+            WaveSpawnDelay -= 0.016666666666666666;
+        }
+    }
+    else
+    {
+        WaveSpawnTimer -= 0.016666666666666666;
+        
+        if (WaveSpawnTimer <= 0)
+        {
+            MinionSpawnPhase = "SpawningWave";
+            set_wave_quota();
+            WaveNum++;
+        }
     }
 }
 
@@ -51,7 +88,6 @@ if (CurrentPhase == "Flashed")
     {
         fuzz_up(Cam);
         CurrentPhase = "Reset";
-        global.output("Reset");
     }
     else
     {
@@ -61,4 +97,5 @@ if (CurrentPhase == "Flashed")
 }
 
 depth = 4;
+
 
