@@ -27,10 +27,10 @@ if (Mode == "Hidden")
     exit;
 }
 
+var KillProgress = Owner.KillTimer / Owner.TimeToKill;
+
 if (Mode == "Idle")
 {
-    var KillProgress = Owner.KillTimer / Owner.TimeToKill;
-
     y = lerp(SpawnY, FullDownY, KillProgress);
 
     image_yscale = lerp(image_yscale, ScaleFactor * (1 + (dsin(BreathFrame * 2) * 0.05)), 0.3);
@@ -51,7 +51,7 @@ if (Mode == "Idle")
     if (!global.CamUp && place_meeting(x, y, o3DMouse) && mouse_check_button(mb_left))
     {
         BeingPulled = true;
-        MouseGrabY = o3DMouse.y;
+        MouseGrabY = global.MouseY;
         ReturnFrame = ReturnTotalFrames;
         
         image_yscale = 1 * ScaleFactor;
@@ -69,7 +69,7 @@ if (Mode == "Stretched")
     if (!global.CamUp && mouse_check_button(mb_left))
     {
         var StretchToughness = lerp(1, 3, AI / 20);
-        MouseYDifference = o3DMouse.y - MouseGrabY;
+        MouseYDifference = global.MouseY - MouseGrabY;
         TargetPullFactor = clamp(MouseYDifference * 0.005, 0, MaxPullFactor);
         
         if (CurrentPullFactor >= (MaxPullFactor * 0.9))
@@ -84,7 +84,7 @@ if (Mode == "Stretched")
         if (CurrentPullFactor >= (MaxPullFactor * 0.9))
         {
         	TargetPullFactor += 1;
-            image_yscale = (1 + (CurrentPullFactor / 0.9)) * ScaleFactor;
+            image_yscale = (1 + (CurrentPullFactor - (MaxPullFactor * 0.3))) * ScaleFactor;
             image_xscale = 1 * ScaleFactor;
             image_index = 1;
             audio_sound_pitch(CheeseStretchSound, 1.25);
@@ -120,14 +120,7 @@ if (Mode == "Stretched")
         BeingPulled = false;
     }
 }
-if (Mode == "SlingDelay")
-{
-    if (SlingDelayFrame >= 2)
-    {
-        Mode = "Sling";
-    }
-    SlingDelayFrame++;
-}
+
 if (Mode == "Sling")
 {
     var SlingTotalFrames = 5;
@@ -142,4 +135,17 @@ if (Mode == "Sling")
         SlingFrame++;
         y = lerp(SlingY, SlingY - 500, SlingFrame / SlingTotalFrames);
     }
+}
+else if (Mode == "SlingDelay")
+{
+    if (SlingDelayFrame >= 2)
+    {
+        Mode = "Sling";
+    }
+    
+    SlingDelayFrame++;
+}
+else
+{
+	y = lerp(SpawnY, FullDownY, KillProgress);
 }

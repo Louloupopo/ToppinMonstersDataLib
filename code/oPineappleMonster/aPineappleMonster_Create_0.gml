@@ -72,6 +72,8 @@ kill_all_chompers = function()
     }
 };
 
+exit;
+
 dbg_view("PineappleDebug", true);
 DebugSection = dbg_section("Behavior");
 dbg_watch(ref_create(self, "CurrentPhase"), "Phase");

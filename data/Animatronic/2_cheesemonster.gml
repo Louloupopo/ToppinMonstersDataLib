@@ -22,7 +22,7 @@ ExtrasDesc: ["One of the fellow members of the knockoff band, this cheese monstr
 JumpscareTemplate:
 {
 	JumpSide: 0,
-	JumpSideVertical: 1
+	JumpSideVertical: -1
 },
 
 Voicelines: 
