@@ -46,4 +46,4 @@ Colors: ["Brown"],
 Debut: { Name: "Pizza Tower", Year: 2023.0126 },
 VA: "Wojti",
 AnimatronicSet: "Pizza Tower",
-SalvageHeight: 96
+SalvageHeight: 80

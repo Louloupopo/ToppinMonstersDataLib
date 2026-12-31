@@ -1,6 +1,6 @@
 Name: "Sausage Monster",
 Key: "sausagemonster",
-Mechanic: "He will approach your right door making heavy footsteps. Close the door the moment you hear a knife sharpening noise to chop his head off. If you close early, he will hit the door and drain power",
+Mechanic: "He will approach one of your doorways making heavy footsteps. Close the door the moment he raises his knife to chop his head off. If you close early, he will hit the door and drain power",
 
 Tips: ["All of his sound cues happen at a set rhythm, use this to predict exactly when to close the door", "He'll wait a few seconds before hitting the door when it is closed, you don't have to chop his head off immediatly", "You will lose more power each time he manages to hit the door", "He always takes the same amount of steps to get to your office"],
 
@@ -26,12 +26,12 @@ JumpscareTemplate: function(jumpID, jumpSprite)
     {
         JumpID: jumpID,
         JumpSprite: jumpSprite,
-        JumpSide: 1,
+        JumpSide: jumpID == 0 ? -1 : 1,
         JumpSideVertical: -1
     }
 },
 
-JumpscareCount: 1,
+JumpscareCount: 2,
 
 Voicelines: 
 {
@@ -42,8 +42,8 @@ Voicelines:
 
 Scream: #sfx("JumpscarePizza"),
 
-Colors: ["Blue", "Brown", "Red"],
+Colors: ["Brown", "Blue", "Red"],
 Debut: { Name: "Pizza Tower", Year: 2023.0126 },
 VA: "Anonymous VA",
 AnimatronicSet: "Pizza Tower",
-SalvageHeight: 64
+SalvageHeight: 80

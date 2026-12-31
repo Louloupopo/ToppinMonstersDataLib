@@ -1,15 +1,15 @@
 Name: "Pineapple Monster",
 Key: "pineapplemonster",
-Mechanic: "Will spawn pineapple that will drain power when touching your cursor at an increasing rate. Find him on the cameras and flash him with your flashlight if they start spawning too much",
+Mechanic: "Will spawn waves of Piraneapples that travel across your screen, draining power if your cursor touches them. Find him on the cameras and flash him with your flashlight if they become too numerous",
 
-Tags: ["HasSP","SupportsSkins"],
+Tags: ["HasSP", "SupportsSkins"],
 
 SalvageSprite: #s("PineappleMonster_SalvageLoc"),
 Tile: #s("Tile_PineappleMonster"),
 
 Lethality: "Negligible",
 ScheduleType: 0,
-DefenseProcedure: ["Office", "Turnaround", "Point & Click"],
+DefenseProcedure: ["Cameras", "Flashlight"],
 SalvageValue: 800,
 
 Object: #o("PineappleMonster"),
@@ -28,4 +28,4 @@ Colors: ["Orange", "Green", "White"],
 Debut: { Name: "Pizza Tower", Year: 2023.0126 },
 VA: "N/A",
 AnimatronicSet: "Pizza Tower",
-SalvageHeight: 64
+SalvageHeight: 80

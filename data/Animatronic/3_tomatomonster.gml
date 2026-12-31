@@ -12,7 +12,7 @@ Tile: #s("Tile_TomatoMonster"),
 Lethality: "Manageable",
 ScheduleType: 0,
 DefenseProcedure: ["Office", "Turnaround", "Point & Click"],
-SalvageValue: 1000, // Adjust later
+SalvageValue: 1000,
 
 Object: #o("TomatoMonster"),
 
