@@ -83,18 +83,18 @@ if (Mode == "Stretched")
         
         if (CurrentPullFactor >= (MaxPullFactor * 0.9))
         {
-        	TargetPullFactor += 1;
-            image_yscale = (1 + (CurrentPullFactor - (MaxPullFactor * 0.3))) * ScaleFactor;
+            TargetPullFactor += 1;
+            image_yscale = (1 + (CurrentPullFactor - (MaxPullFactor * 0.3)) - 0.025) * ScaleFactor;
             image_xscale = 1 * ScaleFactor;
-            image_index = 1;
+            image_index = 3;
             audio_sound_pitch(CheeseStretchSound, 1.25);
             audio_sound_gain(CheeseStretchSound, 2, 0);
         }
         else
         {
             image_yscale = (1 + CurrentPullFactor) * ScaleFactor;
-            image_xscale = (1 - (CurrentPullFactor * 0.25)) * ScaleFactor;
-            image_index = 0;
+            image_xscale = (1 - (CurrentPullFactor * 0.49)) * ScaleFactor;
+            image_index = 1;
             audio_sound_pitch(CheeseStretchSound, 1);
         }
     }
