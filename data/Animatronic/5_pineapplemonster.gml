@@ -25,6 +25,8 @@ Voicelines:
 },
 
 Colors: ["Orange", "Green", "White"],
+Species: "Unknown",
+Gender: "Male",
 Debut: { Name: "Pizza Tower", Year: 2023.0126 },
 VA: "N/A",
 AnimatronicSet: "Pizza Tower",

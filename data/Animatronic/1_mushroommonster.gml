@@ -43,6 +43,8 @@ Voicelines:
 Scream: #sfx("JumpscarePizza"),
 
 Colors: ["Brown"],
+Species: "Unknown",
+Gender: "Female",
 Debut: { Name: "Pizza Tower", Year: 2023.0126 },
 VA: "Wojti",
 AnimatronicSet: "Pizza Tower",
