@@ -28,11 +28,16 @@ if (Phase == "Reset")
 
 if (Phase == "Inactive")
 {
-    if (SpawnTimer <= 0 && doorway_available(1))
+    if (SpawnTimer <= 0)
     {
-        StepsDone = 0;
-        Phase = "Walking";
-        occupy_doorway(ID, 1);
+        Side = pick_side();
+        
+        if (Side != 0)
+        {
+            StepsDone = 0;
+            Phase = "Walking";
+            occupy_doorway(ID, Side);
+        }
     }
     
     if (AI > 0)
@@ -54,14 +59,18 @@ if (Phase == "Walking")
 {
     if (Frame >= StepInterval)
     {
+        if (StepsDone == 0)
+        {
+            StingerSound = simple_sound(SOUND_Stinger, 1200 * Side, 0, false, 0.25);
+        }
+        
         if (StepsDone >= (TotalSteps - 1))
         {
             Phase = "Peeking In";
-            StingerSound = simple_sound(SOUND_Stinger, 600, 0, false, 2);
         }
         
         var StepClip = ((StepsDone % 2) == 0) ? SOUND_Step1 : SOUND_Step2;
-        var StepSound = reverb_sound(StepClip, 1500, 0);
+        var StepSound = reverb_sound(StepClip, 1500 * Side, 0);
         audio_sound_gain(StepSound, lerp(0, 1, (StepsDone + 1) / TotalSteps), 0);
         StepsDone++;
         Frame = 0;
@@ -86,9 +95,10 @@ if (Phase == "Peeking In")
         
         EnterProgress = 1;
         Frame = 0;
-        var StepClip = ((StepsDone % 2) == 0) ? SOUND_Step1 : SOUND_Step2; // Redundant, I know
-        reverb_sound(StepClip, 1250, 0, false, 2, 0);
-        reverb_sound(SOUND_Knife, 1500, 0, false, 2, 0.5);
+        var StepClip = ((StepsDone % 2) == 0) ? SOUND_Step1 : SOUND_Step2;
+        reverb_sound(StepClip, 1250 * Side, 0, false, 2, 0);
+        reverb_sound(SOUND_Knife, 1500 * Side, 0, false, 2, 0.5);
+        simple_sound(SOUND_Scare, 1500 * Side, 0, false, 0.75);
         DoorHasBeenOpenSinceAttackStart = false;
         Phase = "Attack";
     }
@@ -96,53 +106,53 @@ if (Phase == "Peeking In")
 
 if (Phase == "Attack")
 {
-    if (!global.Doors[1])
+    if (!global.Doors[sign_to_binary(Side)])
     {
         DoorHasBeenOpenSinceAttackStart = true;
-        DoorOpenFrames++;       // Count time spent with door Open (leads to jumpscare)
+        DoorOpenFrames++;
     }
     else
     {
-        DoorClosedFrames++;     // Count time spent with door Closed (leads to door hit)
+        DoorClosedFrames++;
     }
     
     var KillTime = lerp(KillTimeMax, KillTimeMin, AI / 20);
     
-    if ((global.Doors[1] && DoorHasBeenOpenSinceAttackStart) || instance_exists(oLaserDoor))
+    if ((global.Doors[sign_to_binary(Side)] && DoorHasBeenOpenSinceAttackStart) || instance_exists(oLaserDoor))
     {
         HeadYVel = -12.5;
         HeadXVel = 3;
         HeadChoppedAngularVel = 5;
-
         Head.image_alpha = 0;
         HeadChopped.image_alpha = 1;
-
-        reverb_sound(SOUND_HeadChoppedGore, 300, 0, false, 5, 0.75, 0.15);
-
-        var ChosenVoiceclipIndex = irandom(array_length(SOUND_HeadChoppedVoice) - 1)
-        reverb_sound(SOUND_HeadChoppedVoice[ChosenVoiceclipIndex], 300, 0, false, 1);
-
+        reverb_sound(SOUND_HeadChoppedGore, 300 * Side, 0, false, 5, 0.75, 0.15);
+        var ChosenVoiceclipIndex = irandom(array_length(SOUND_HeadChoppedVoice) - 1);
+        reverb_sound(SOUND_HeadChoppedVoice[ChosenVoiceclipIndex], 300 * Side, 0, false, 1);
         block_tokens();
-        clear_doorway(ID, 1); // Set to "Side" when both sides implemented
-
+        clear_doorway(ID, Side);
         Phase = "HeadChoppedDelay";
         Frame = 0;
     }
     else if (DoorOpenFrames >= KillTime || DoorClosedFrames >= KnockDoorTime)
     {
-        if (global.Doors[1])
+        if (global.Doors[sign_to_binary(Side)])
         {
             if (!instance_exists(oLaserDoor))
             {
-                drain_power(PowerDrain)
+                var DrainAmount = PowerDrain;
+                drain_power(DrainAmount);
                 PowerDrain = min(PowerDrain + 1, 5);
-                simple_sound(sfxPowerOn, 2000, 0, false, 100);
+                simple_sound(sfxPowerOn, 2000 * Side, 0, false, 100);
+                
+                with (instance_create_depth(30, 330, depth - 2, oTextPopup))
+                {
+                    Text = $"-{DrainAmount}%";
+                }
             }
             
-            reverb_sound(sfxWitheredFreddyBlocked, 1500, 0, false, 10, 0.25, 0.05);
+            reverb_sound(sfxWitheredFreddyBlocked, 1500 * Side, 0, false, 10, 0.25, 0.05);
             block_tokens();
-            clear_doorway(ID, 1); // Set to "Side" when both sides implemented
-
+            clear_doorway(ID, Side);
             EnterProgress = 0;
             Phase = "Reset";
         }
@@ -195,13 +205,10 @@ if (Phase == "HeadChopped")
 
 if (Phase == "Kill")
 {
-    jumpscare(ID, 1, 0, true);
+    jumpscare(ID, Side, 0, true);
 }
 
 Frame++;
-
-// ----------------------------------------- GRAPHICS -------------------------------------------
-
 var WalkBobbingFactor = 0;
 
 if (Phase == "Peeking In")
@@ -215,28 +222,37 @@ if (Phase == "Attack")
     HeadPeekGrowFactor = lerp(HeadPeekGrowFactor, 1, 0.275);
 }
 
-var BodyX = 1856;
-var BodyY = 720 - (WalkBobbingFactor * WalkBobbingAmplitude);
-
-var HeadX = BodyX;
-var HeadY = BodyY - (((-10 * HeadPeekGrowFactor) + 70) * ScaleFactor);
-
 var TargetHeadAngle = 0;
+var TargetBodyAngle = 0;
+var TargetArmAngle = 180;
+var TargetSlideInDist = 0;
 
-if (Phase == "Attack")
+if (Phase == "Attack" || Phase == "HeadChoppedDelay" || Phase == "HeadChopped")
 {
-    TargetHeadAngle = 20;
+    TargetHeadAngle = -60;
+    TargetBodyAngle = 20;
+    TargetArmAngle = -60;
+    TargetSlideInDist = 170;
 }
 
-HeadTurnAngularVel = lerp(HeadTurnAngularVel, (TargetHeadAngle - HeadAngleOffset) * 0.75, 0.2);
+BodyTurnAngularVel = lerp(BodyTurnAngularVel, (TargetBodyAngle - BodyAngleOffset) * 0.5, 0.2);
+HeadTurnAngularVel = lerp(HeadTurnAngularVel, (TargetHeadAngle - HeadAngleOffset) * 0.75, 0.25);
+ArmTurnAngularVel = lerp(ArmTurnAngularVel, (TargetArmAngle - ArmAngleOffset) * 0.75, 0.25);
+BodySlideInSpeed = lerp(BodySlideInSpeed, (TargetSlideInDist - BodySlideInOffset) * 0.4, 0.3);
+BodyAngleOffset += BodyTurnAngularVel;
 HeadAngleOffset += HeadTurnAngularVel;
-
-var HeadA = HeadAngleOffset;
-
-var ArmX = BodyX + (67 * ScaleFactor);
-var ArmY = BodyY + ((-34 - (ArmRaiseAmount * ArmRaiseFactor)) * ScaleFactor);
-var ArmA = 0;
-
+ArmAngleOffset += ArmTurnAngularVel;
+BodySlideInOffset += BodySlideInSpeed;
+var BodyX = (Side == 1) ? 1856 : 832;
+BodyX += (-200 + BodySlideInOffset);
+var BodyY = 740 - (WalkBobbingFactor * WalkBobbingAmplitude);
+var BodyA = BodyAngleOffset;
+var HeadA = BodyA + HeadAngleOffset;
+var ArmA = BodyA + ArmAngleOffset;
+var HeadX = BodyX + rot_x(0, -70 * ScaleFactor, -BodyA);
+var HeadY = BodyY + rot_y(0, -70 * ScaleFactor, -BodyA);
+var ArmX = BodyX + rot_x(ArmOffsetX * ScaleFactor, ArmOffsetY * ScaleFactor, -BodyA);
+var ArmY = BodyY + rot_y(ArmOffsetX * ScaleFactor, ArmOffsetY * ScaleFactor, -BodyA);
 var BodyAlpha = EnterProgress / 0.8;
 var HeadAlpha = EnterProgress / 0.8;
 var ArmAlpha = EnterProgress / 0.8;
@@ -254,62 +270,44 @@ if (Phase == "Peeking In" || Phase == "Attack")
     ScaleFactor = lerp(ScaleFactor, 1, 0.1);
 }
 
-// Applying everything to the bodyparts :
-
-// BODY
 with (Body)
 {
     x = BodyX;
     y = BodyY;
-
     image_alpha = BodyAlpha;
-
+    image_angle = BodyA;
     image_xscale = other.ScaleFactor;
     image_yscale = other.ScaleFactor;
-
     image_index = other.SpriteIndex;
 }
 
-// HEAD (NOT CHOPPED)
 with (Head)
 {
     x = HeadX;
     y = HeadY;
-
     image_angle = HeadA;
-
     image_alpha = HeadAlpha;
-
     image_xscale = other.ScaleFactor + (0.15 * other.HeadPeekGrowFactor);
     image_yscale = other.ScaleFactor + (0.15 * other.HeadPeekGrowFactor);
-
     image_index = other.SpriteIndex + ((other.Phase == "Attack") * 2);
 }
 
-// HEAD (CHOPPED)
 with (HeadChopped)
 {
     x = HeadX - 35;
     y = HeadY - 10;
-
+    image_angle = HeadA - 90;
     image_xscale = other.ScaleFactor * 0.9;
     image_yscale = other.ScaleFactor * 0.9;
-
-    image_angle = HeadA - 90;
 }
 
-// ARM
 with (Arm)
 {
     x = ArmX;
     y = ArmY;
-
     image_angle = ArmA;
-
     image_alpha = ArmAlpha;
-
     image_xscale = other.ScaleFactor;
     image_yscale = other.ScaleFactor;
-
     image_index = other.SpriteIndex;
 }

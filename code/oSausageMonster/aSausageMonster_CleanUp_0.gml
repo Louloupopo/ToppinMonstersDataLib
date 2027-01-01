@@ -14,10 +14,11 @@ sprite_delete(SPRITE_Arm);
 
 // Sound cleanup
 skin_sound_delete_array(SOUND_HeadChoppedVoice);
-skin_sound_delete_array([SOUND_Step1, SOUND_Step2, SOUND_Stinger, SOUND_Knife, SOUND_HeadChoppedGore]);
+skin_sound_delete_array([SOUND_Step1, SOUND_Step2, SOUND_Stinger, SOUND_Knife, SOUND_HeadChoppedGore, SOUND_Scare]);
 
 // Clear door
 clear_doorway(ID, 1);
+clear_doorway(ID, -1);
 
 // Clear looping sounds
 if (StingerSound != undefined && audio_is_playing(StingerSound))
